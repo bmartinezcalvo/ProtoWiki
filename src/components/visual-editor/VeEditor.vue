@@ -776,6 +776,7 @@ function scrollToFinding(f: Finding, block: ScrollLogicalPosition = 'center') {
   const el = f.element ?? f.ranges[0].startContainer.parentElement
   if (!el) return
   if (isMobile.value) {
+    markAutoScroll()
     const rect = (f.element ?? f.ranges[0]).getBoundingClientRect()
     const usable = Math.max(160, window.innerHeight - (sheetHeight.value || 220))
     if (proximityMode.value) {
@@ -1390,6 +1391,42 @@ function openPublishPathSheet(f: Finding) {
   nextTick(() => requestAnimationFrame(() => (sheetEntering.value = false)))
 }
 
+/**
+ * Mobile: when the selected suggestion's highlighted text scrolls out of view, the sheet's
+ * close button becomes an arrow (up or down) that scrolls back to it.
+ */
+const sheetTargetDirection = ref<'up' | 'down' | null>(null)
+/** Our own scroll to a finding is under way; the arrow waits until it ends. */
+let autoScrollUntil = 0
+
+function updateSheetTargetDirection() {
+  const f = isMobile.value && sheetOpen.value && sheetMode.value === 'finding' && !review.value ? sheetFinding.value : null
+  if (!f || Date.now() < autoScrollUntil) {
+    sheetTargetDirection.value = null
+    return
+  }
+  const rect = (f.element ?? f.ranges[0]).getBoundingClientRect()
+  const viewTop = 48
+  const viewBottom = window.innerHeight - (sheetHeight.value || 0)
+  sheetTargetDirection.value = rect.bottom <= viewTop ? 'up' : rect.top >= viewBottom ? 'down' : null
+}
+
+function markAutoScroll() {
+  autoScrollUntil = Date.now() + 900
+  sheetTargetDirection.value = null
+  setTimeout(updateSheetTargetDirection, 950)
+}
+
+watch([sheetFinding, sheetOpen, sheetMode], () => nextTick(updateSheetTargetDirection))
+
+function onSheetHeaderButton() {
+  if (sheetTargetDirection.value && sheetFinding.value) {
+    scrollToFinding(sheetFinding.value)
+    return
+  }
+  closeSheet()
+}
+
 function closeSheet() {
   sheetOpen.value = false
   if (sheetMode.value === 'publishPath') publishPathId.value = null
@@ -1724,6 +1761,7 @@ let resizeObserver: ResizeObserver | null = null
 function onScroll() {
   updateViewport()
   restartIdle()
+  updateSheetTargetDirection()
 }
 
 onMounted(async () => {
@@ -2492,8 +2530,14 @@ const titleFor = (f: Finding) =>
                 {{ subheadingFor((review ? currentReview : sheetFinding)!) }}
               </div>
             </div>
-            <button v-if="!review" type="button" class="ve-sheet__icon-btn" aria-label="Close" @click="closeSheet">
-              <CdxIcon :icon="cdxIconClose" />
+            <button
+              v-if="!review"
+              type="button"
+              class="ve-sheet__icon-btn"
+              :aria-label="sheetTargetDirection ? 'Go to suggestion' : 'Close'"
+              @click="onSheetHeaderButton"
+            >
+              <CdxIcon :icon="sheetTargetDirection === 'up' ? cdxIconArrowUp : sheetTargetDirection === 'down' ? cdxIconArrowDown : cdxIconClose" />
             </button>
           </div>
           <FindingBody
