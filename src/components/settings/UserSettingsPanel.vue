@@ -10,11 +10,13 @@ import {
   CdxTab,
   CdxTabs,
   CdxTextInput,
+  CdxToggleSwitch,
   CdxTooltip as vTooltip,
 } from '@wikimedia/codex'
 
 import SuggestionSettingsPanel from '@/components/settings/SuggestionSettingsPanel.vue'
 import { suggestionSettings } from '@/components/visual-editor/settings'
+import { useCodexBuild } from '@/composables/useCodexBuild'
 import { useConfig } from '@/composables/useConfig'
 import { useSkin } from '@/composables/useSkin'
 import {
@@ -50,6 +52,8 @@ function savedTab(): string {
   return 'suggestions'
 }
 const activeTab = ref(savedTab())
+/** "Show Codex visual changes": switches between stock Codex and the committed Codex patch (reloads the page). */
+const { canToggleVariant, usePatchedCodex, setUsePatchedCodex, switching } = useCodexBuild()
 const skin = useSkin()
 watch(activeTab, (t) => {
   try {
@@ -211,6 +215,15 @@ const editedPagesText = computed({
             <template #label>Improve distinction between states</template>
             <CdxCheckbox v-model="suggestionSettings.desktopNoHighlight">No highlighted text when unselected</CdxCheckbox>
           </CdxField>
+          <CdxToggleSwitch
+            v-if="canToggleVariant"
+            class="user-settings-panel__codex-switch"
+            :model-value="usePatchedCodex"
+            :disabled="switching"
+            @update:model-value="(on: boolean) => setUsePatchedCodex(on, { reopenPopover: false })"
+          >
+            Show Codex visual changes
+          </CdxToggleSwitch>
         </div>
       </CdxTab>
     </CdxTabs>
@@ -233,6 +246,11 @@ const editedPagesText = computed({
 
 .user-settings-panel__tabs :deep(.cdx-tabs__content) {
   padding-top: var(--spacing-100);
+}
+
+/* Content width: stretched, Codex's hidden input sits at the far end instead of over the switch. */
+.user-settings-panel__codex-switch {
+  align-self: flex-start;
 }
 
 .user-settings-panel__nested {

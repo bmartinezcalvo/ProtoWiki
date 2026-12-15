@@ -328,6 +328,8 @@ async function makePatch(changeInput) {
 
   console.log('Building Codex at the change commit (patched)')
   run('git', ['checkout', '--force', '--detach', changeSha], { cwd: CODEX_REPO_DIR })
+  // The change may sit on a newer main with different build dependencies (e.g. vitest).
+  installCodexDeps()
   buildCodex()
   const patched = snapshotBuild(candidates)
 

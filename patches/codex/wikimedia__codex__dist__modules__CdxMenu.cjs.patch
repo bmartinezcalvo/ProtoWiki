@@ -1,0 +1,919 @@
+Index: dist/modules/CdxMenu.cjs
+===================================================================
+--- dist/modules/CdxMenu.cjs
++++ dist/modules/CdxMenu.cjs
+@@ -1,35 +1,35 @@
+ 'use strict'
+-var be = Object.defineProperty,
++var ke = Object.defineProperty,
+   ye = Object.defineProperties
+-var ke = Object.getOwnPropertyDescriptors
+-var Q = Object.getOwnPropertySymbols
+-var _e = Object.prototype.hasOwnProperty,
++var _e = Object.getOwnPropertyDescriptors
++var U = Object.getOwnPropertySymbols
++var Me = Object.prototype.hasOwnProperty,
+   we = Object.prototype.propertyIsEnumerable
+-var U = (t, o, c) =>
+-    o in t ? be(t, o, { enumerable: !0, configurable: !0, writable: !0, value: c }) : (t[o] = c),
+-  K = (t, o) => {
+-    for (var c in o || (o = {})) _e.call(o, c) && U(t, c, o[c])
+-    if (Q) for (var c of Q(o)) we.call(o, c) && U(t, c, o[c])
+-    return t
++var G = (e, o, c) =>
++    o in e ? ke(e, o, { enumerable: !0, configurable: !0, writable: !0, value: c }) : (e[o] = c),
++  C = (e, o) => {
++    for (var c in o || (o = {})) Me.call(o, c) && G(e, c, o[c])
++    if (U) for (var c of U(o)) we.call(o, c) && G(e, c, o[c])
++    return e
+   },
+-  P = (t, o) => ye(t, ke(o))
+-const e = require('vue'),
+-  Me = require('./CdxMenuItem.cjs'),
+-  Be = require('./Icon.js'),
+-  xe = require('./CdxProgressBar.cjs'),
+-  Ce = require('./useIntersectionObserver.cjs'),
+-  Se = require('./useSplitAttributes.cjs'),
+-  Te = require('./_plugin-vue_export-helper.js')
+-function $(t) {
+-  return t !== null && Array.isArray(t)
++  R = (e, o) => ye(e, _e(o))
++const t = require('vue'),
++  Be = require('./CdxMenuItem.cjs'),
++  xe = require('./Icon.js'),
++  Ce = require('./CdxProgressBar.cjs'),
++  Se = require('./useIntersectionObserver.cjs'),
++  Te = require('./useSplitAttributes.cjs'),
++  Ve = require('./_plugin-vue_export-helper.js')
++function I(e) {
++  return e !== null && Array.isArray(e)
+ }
+-function C(t) {
+-  return 'items' in t
++function S(e) {
++  return 'items' in e
+ }
+-const Ve = e.defineComponent({
++const Ne = t.defineComponent({
+     name: 'CdxMenu',
+-    components: { CdxMenuItem: Me, CdxIcon: Be.CdxIcon, CdxProgressBar: xe },
++    components: { CdxMenuItem: Be, CdxIcon: xe.CdxIcon, CdxProgressBar: Ce },
+     inheritAttrs: !1,
+     props: {
+       menuItems: { type: Array, required: !0 },
+       footer: { type: Object, default: null },
+@@ -50,34 +50,34 @@
+       'menu-item-click',
+       'menu-item-keyboard-navigation',
+       'load-more',
+     ],
+-    setup(t, { emit: o, slots: c, attrs: D }) {
+-      const R = e.useId()
+-      let L = 0
++    setup(e, { emit: o, slots: c, attrs: L }) {
++      const D = t.useId()
++      let E = 0
+       const v = new Map()
+       function y() {
+-        return ((L += 1), ''.concat(R, '-').concat(L))
++        return ((E += 1), ''.concat(D, '-').concat(E))
+       }
+-      function S(l) {
++      function T(l) {
+         l.forEach((n) => {
+-          if (C(n)) {
++          if (S(n)) {
+             const a = 'group-'.concat(n.label)
+             ;(v.has(a) || v.set(a, y()),
+               n.items.forEach((r) => {
+                 v.has(r.value) || v.set(r.value, y())
+               }))
+           } else v.has(n.value) || v.set(n.value, y())
+         })
+       }
+-      e.watch(
+-        e.toRef(t, 'menuItems'),
++      t.watch(
++        t.toRef(e, 'menuItems'),
+         (l) => {
+           function n(r) {
+             const d = new Set()
+             return (
+               r.forEach((s) => {
+-                C(s)
++                S(s)
+                   ? (d.add('group-'.concat(s.label)), s.items.forEach((w) => d.add(w.value)))
+                   : d.add(s.value)
+               }),
+               d
+@@ -89,123 +89,123 @@
+           })
+         },
+         { deep: !0 },
+       )
+-      const i = e.computed(() => {
+-          ;(S(t.menuItems), t.footer && S([t.footer]))
+-          const l = t.footer && t.menuItems ? [...t.menuItems, t.footer] : t.menuItems
++      const i = t.computed(() => {
++          ;(T(e.menuItems), e.footer && T([e.footer]))
++          const l = e.footer && e.menuItems ? [...e.menuItems, e.footer] : e.menuItems
+           function n(a) {
+             const r = v.get(a.value)
+             if (!r) throw new Error('No ID found for menu item with value '.concat(a.value))
+-            return P(K({}, a), { id: r })
++            return R(C({}, a), { id: r })
+           }
+           return l.map((a) => {
+-            if (C(a)) {
++            if (S(a)) {
+               const r = v.get('group-'.concat(a.label))
+               if (!r) throw new Error('No ID found for menu item with value group-'.concat(a.label))
+-              return P(K({}, a), { id: r, items: a.items.map((d) => n(d)) })
++              return R(C({}, a), { id: r, items: a.items.map((d) => n(d)) })
+             } else return n(a)
+           })
+         }),
+-        f = e.computed(() => {
++        f = t.computed(() => {
+           const l = []
+           return (
+             i.value.forEach((n) => {
+-              C(n) ? l.push(...n.items) : l.push(n)
++              S(n) ? l.push(...n.items) : l.push(n)
+             }),
+             l
+           )
+         }),
+-        m = e.computed(() =>
++        m = t.computed(() =>
+           c['no-results']
+-            ? t.showNoResultsSlot !== null
+-              ? t.showNoResultsSlot
++            ? e.showNoResultsSlot !== null
++              ? e.showNoResultsSlot
+               : f.value.length === 0
+             : !1,
+         ),
+-        u = e.ref(null),
+-        M = e.ref(!1),
+-        T = e.ref(null),
+-        G = e.inject('CdxTeleportMenus', !1),
+-        J = e.computed(() => !e.unref(G) || t.renderInPlace),
+-        X = e.inject('CdxTeleportTarget', void 0),
+-        Y = e.computed(() => {
++        u = t.ref(null),
++        B = t.ref(!1),
++        V = t.ref(null),
++        J = t.inject('CdxTeleportMenus', !1),
++        X = t.computed(() => !t.unref(J) || e.renderInPlace),
++        Y = t.inject('CdxTeleportTarget', void 0),
++        Z = t.computed(() => {
+           var l
+-          return (l = e.unref(X)) != null ? l : 'body'
++          return (l = t.unref(Y)) != null ? l : 'body'
+         }),
+-        Z = 'additions removals'
++        ee = 'additions removals'
+       let g = '',
+-        k = null
+-      function E() {
+-        ;((g = ''), k !== null && (clearTimeout(k), (k = null)))
++        _ = null
++      function H() {
++        ;((g = ''), _ !== null && (clearTimeout(_), (_ = null)))
+       }
+       function A() {
+-        ;(k !== null && clearTimeout(k), (k = setTimeout(E, 1500)))
++        ;(_ !== null && clearTimeout(_), (_ = setTimeout(H, 1500)))
+       }
+-      function B() {
++      function x() {
+         var l
+         return (l = f.value.find((n) =>
+-          $(t.selected) ? t.selected.includes(n.value) : n.value === t.selected,
++          I(e.selected) ? e.selected.includes(n.value) : n.value === e.selected,
+         )) != null
+           ? l
+           : null
+       }
+-      const x = e.computed(() => $(t.selected))
+-      function ee(l) {
+-        return $(t.selected) ? t.selected.includes(l) : l === t.selected
++      const k = t.computed(() => I(e.selected))
++      function q(l) {
++        return I(e.selected) ? e.selected.includes(l) : l === e.selected
+       }
+-      function H(l) {
+-        if ($(t.selected)) {
+-          const n = t.selected.includes(l)
+-            ? t.selected.filter((a) => a !== l)
+-            : t.selected.concat(l)
++      function P(l) {
++        if (I(e.selected)) {
++          const n = e.selected.includes(l)
++            ? e.selected.filter((a) => a !== l)
++            : e.selected.concat(l)
+           o('update:selected', n)
+         } else o('update:selected', l)
+       }
+       function h(l, n) {
+         if (!(n != null && n.disabled))
+           switch (l) {
+             case 'selected':
+-              ;(n && H(n.value), x.value || o('update:expanded', !1), (T.value = null))
++              ;(n && P(n.value), k.value || o('update:expanded', !1), (V.value = null))
+               break
+             case 'highlighted':
+-              ;((u.value = n != null ? n : null), (M.value = !1))
++              ;((u.value = n != null ? n : null), (B.value = !1))
+               break
+             case 'highlightedViaKeyboard':
+-              ;((u.value = n != null ? n : null), (M.value = !0))
++              ;((u.value = n != null ? n : null), (B.value = !0))
+               break
+             case 'active':
+-              T.value = n != null ? n : null
++              V.value = n != null ? n : null
+               break
+           }
+       }
+-      const b = e.computed(() => {
++      const b = t.computed(() => {
+         if (u.value !== null) return f.value.findIndex((l) => l.value === u.value.value)
+       })
+-      function q(l) {
++      function F(l) {
+         l && (h('highlightedViaKeyboard', l), o('menu-item-keyboard-navigation', l))
+       }
+-      function F(l) {
++      function O(l) {
+         var r
+         const n = (d) => {
+           for (let s = d - 1; s >= 0; s--) if (!f.value[s].disabled) return f.value[s]
+         }
+         l = l != null ? l : f.value.length
+         const a = (r = n(l)) != null ? r : n(f.value.length)
+-        q(a)
++        F(a)
+       }
+-      function O(l) {
++      function W(l) {
+         var r
+         const n = (d) => f.value.find((s, w) => !s.disabled && w > d)
+         l = l != null ? l : -1
+         const a = (r = n(l)) != null ? r : n(-1)
+-        q(a)
++        F(a)
+       }
+       function te(l) {
+-        if (l.key === 'Clear') return (E(), !0)
++        if (l.key === 'Clear') return (H(), !0)
+         if (l.key === 'Backspace') return ((g = g.slice(0, -1)), A(), !0)
+         if (l.key.length === 1 && !l.metaKey && !l.ctrlKey && !l.altKey) {
+-          if ((t.expanded || o('update:expanded', !0), l.key === ' ' && g.length < 1)) return !1
++          if ((e.expanded || o('update:expanded', !0), l.key === ' ' && g.length < 1)) return !1
+           g += l.key.toLowerCase()
+           const n = g.length > 1 && g.split('').every((s) => s === g[0])
+           let a = f.value,
+             r = g
+@@ -220,16 +220,16 @@
+                 .toLowerCase()
+                 .startsWith(r)
+             )
+           })
+-          return (d && (h('highlightedViaKeyboard', d), _()), A(), !0)
++          return (d && (h('highlightedViaKeyboard', d), M()), A(), !0)
+         }
+         return !1
+       }
+       function le(l, { prevent: n = !0, characterNavigation: a = !1 } = {}) {
+         if (a) {
+           if (te(l)) return (l.preventDefault(), !0)
+-          E()
++          H()
+         }
+         function r() {
+           n && (l.preventDefault(), l.stopPropagation())
+         }
+@@ -237,196 +237,208 @@
+           case 'Enter':
+           case ' ':
+             return (
+               r(),
+-              t.expanded
+-                ? (u.value && M.value && H(u.value.value), x.value || o('update:expanded', !1))
++              e.expanded
++                ? (u.value && B.value && P(u.value.value), k.value || o('update:expanded', !1))
+                 : o('update:expanded', !0),
+               !0
+             )
+           case 'Tab':
+             return (
+-              t.expanded &&
++              e.expanded &&
+                 u.value &&
+-                M.value &&
+-                !x.value &&
+-                (H(u.value.value), o('update:expanded', !1)),
++                B.value &&
++                !k.value &&
++                (P(u.value.value), o('update:expanded', !1)),
+               !0
+             )
+           case 'ArrowUp':
+             return (
+               r(),
+-              t.expanded
+-                ? (u.value === null && h('highlightedViaKeyboard', B()), F(b.value))
++              e.expanded
++                ? (u.value === null && h('highlightedViaKeyboard', x()), O(b.value))
+                 : o('update:expanded', !0),
+-              _(),
++              M(),
+               !0
+             )
+           case 'ArrowDown':
+             return (
+               r(),
+-              t.expanded
+-                ? (u.value === null && h('highlightedViaKeyboard', B()), O(b.value))
++              e.expanded
++                ? (u.value === null && h('highlightedViaKeyboard', x()), W(b.value))
+                 : o('update:expanded', !0),
+-              _(),
++              M(),
+               !0
+             )
+           case 'Home':
+             return (
+               r(),
+-              t.expanded
+-                ? (u.value === null && h('highlightedViaKeyboard', B()), O())
++              e.expanded
++                ? (u.value === null && h('highlightedViaKeyboard', x()), W())
+                 : o('update:expanded', !0),
+-              _(),
++              M(),
+               !0
+             )
+           case 'End':
+             return (
+               r(),
+-              t.expanded
+-                ? (u.value === null && h('highlightedViaKeyboard', B()), F())
++              e.expanded
++                ? (u.value === null && h('highlightedViaKeyboard', x()), O())
+                 : o('update:expanded', !0),
+-              _(),
++              M(),
+               !0
+             )
+           case 'Escape':
+             return (r(), o('update:expanded', !1), !0)
+           default:
+             return !1
+         }
+       }
+-      function W() {
++      function z() {
+         h('active', null)
+       }
+       const p = [],
+-        z = e.ref(void 0),
+-        ne = Ce(z, { threshold: 0.8 })
+-      e.watch(ne, (l) => {
++        j = t.ref(void 0),
++        ne = Se(j, { threshold: 0.8 })
++      t.watch(ne, (l) => {
+         l && o('load-more')
+       })
+       function ae(l, n) {
+         if (l) {
+           p[n] = l.$el
+-          const a = t.visibleItemLimit
+-          if (!a || t.menuItems.length < a) return
+-          const r = Math.min(a, Math.max(2, Math.floor(0.2 * t.menuItems.length)))
+-          n === t.menuItems.length - r && (z.value = l.$el)
++          const a = e.visibleItemLimit
++          if (!a || e.menuItems.length < a) return
++          const r = Math.min(a, Math.max(2, Math.floor(0.2 * e.menuItems.length)))
++          n === e.menuItems.length - r && (j.value = l.$el)
+         }
+       }
+-      const oe = e.ref(),
+-        V = e.ref()
+-      function _() {
+-        const l = V.value && V.value.scrollHeight > V.value.clientHeight
++      const oe = t.ref(),
++        N = t.ref()
++      function M() {
++        const l = N.value && N.value.scrollHeight > N.value.clientHeight
+         if (b.value === void 0 || !l) return
+         const n = b.value >= 0 ? b.value : 0
+         requestAnimationFrame(() => {
+           p[n].scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+         })
+       }
+-      const N = e.ref(null),
+-        I = e.ref(null)
+-      async function j() {
+-        ;(await e.nextTick(), re(), ie(), await e.nextTick(), _())
++      const $ = t.ref(null),
++        K = t.ref(null)
++      async function Q() {
++        ;(await t.nextTick(), re(), ie(), await t.nextTick(), M())
+       }
+       function re() {
+-        if (t.footer) {
++        if (e.footer) {
+           const l = p[p.length - 1]
+-          I.value = l.scrollHeight
+-        } else I.value = null
++          K.value = l.scrollHeight
++        } else K.value = null
+       }
+       function ie() {
+-        if (!t.visibleItemLimit || p.length <= t.visibleItemLimit) {
+-          N.value = null
++        if (!e.visibleItemLimit || p.length <= e.visibleItemLimit) {
++          $.value = null
+           return
+         }
+         const l = p[0].getBoundingClientRect().top,
+-          n = p[t.visibleItemLimit].getBoundingClientRect().top
+-        N.value = n - l + 2
++          n = p[e.visibleItemLimit].getBoundingClientRect().top
++        $.value = n - l + 2
+       }
+       function ue(l) {
+         return { 'cdx-menu__group-wrapper--hide-label': !!l.hideLabel }
+       }
+       function se(l) {
+         return f.value.indexOf(l)
+       }
+       function de(l) {
++        const n = k.value || e.selected !== null
++        return {
++          role: k.value ? 'menuitemcheckbox' : n ? 'menuitemradio' : 'menuitem',
++          tabindex: -1,
++          'aria-selected': void 0,
++          'aria-checked': n ? String(q(l.value)) : void 0,
++        }
++      }
++      function ce(l) {
+         var n, a
+-        return K(
+-          {
+-            selected: ee(l.value),
+-            active: l.value === ((n = T.value) == null ? void 0 : n.value),
+-            highlighted: l.value === ((a = u.value) == null ? void 0 : a.value),
+-            showThumbnail: t.showThumbnail,
+-            boldLabel: t.boldLabel,
+-            hideDescriptionOverflow: t.hideDescriptionOverflow,
+-            searchQuery: t.searchQuery,
+-            multiselect: x.value,
+-          },
++        return C(
++          C(
++            {
++              selected: q(l.value),
++              active: l.value === ((n = V.value) == null ? void 0 : n.value),
++              highlighted: l.value === ((a = u.value) == null ? void 0 : a.value),
++              showThumbnail: e.showThumbnail,
++              boldLabel: e.boldLabel,
++              hideDescriptionOverflow: e.hideDescriptionOverflow,
++              searchQuery: e.searchQuery,
++              multiselect: k.value,
++            },
++            L.role === 'menu' ? de(l) : {},
++          ),
+           l,
+         )
+       }
+-      function ce(l) {
++      function fe(l) {
+         return { change: (n, a) => h(n, a ? l : null), click: () => o('menu-item-click', l) }
+       }
+-      function fe(l) {
++      function ve(l) {
+         var n, a
+         return {
+           menuItem: l,
+           active:
+-            l.value === ((n = T.value) == null ? void 0 : n.value) &&
++            l.value === ((n = V.value) == null ? void 0 : n.value) &&
+             l.value === ((a = u.value) == null ? void 0 : a.value),
+         }
+       }
+-      ;(e.onMounted(() => {
+-        document.addEventListener('mouseup', W)
++      ;(t.onMounted(() => {
++        document.addEventListener('mouseup', z)
+       }),
+-        e.onUnmounted(() => {
+-          document.removeEventListener('mouseup', W)
++        t.onUnmounted(() => {
++          document.removeEventListener('mouseup', z)
+         }),
+-        e.watch(e.toRef(t, 'expanded'), async (l) => {
++        t.watch(t.toRef(e, 'expanded'), async (l) => {
+           if (l) {
+-            const n = B()
+-            ;(n && !u.value && h('highlighted', n), await j())
++            const n = x()
++            ;(n && !u.value && h('highlighted', n), await Q())
+           } else h('highlighted', null)
+         }),
+-        e.watch(
+-          e.toRef(t, 'menuItems'),
++        t.watch(
++          t.toRef(e, 'menuItems'),
+           async (l) => {
+-            ;(l.length < p.length && (p.length = l.length), t.expanded && (await j()))
++            ;(l.length < p.length && (p.length = l.length), e.expanded && (await Q()))
+           },
+           { deep: !0 },
+         ))
+-      const ve = e.computed(() => ({
+-          'max-height': N.value ? ''.concat(N.value, 'px') : void 0,
+-          'margin-bottom': I.value ? ''.concat(I.value, 'px') : void 0,
++      const he = t.computed(() => ({
++          'max-height': $.value ? ''.concat($.value, 'px') : void 0,
++          'margin-bottom': K.value ? ''.concat(K.value, 'px') : void 0,
+         })),
+-        he = e.computed(() => ({ 'cdx-menu--has-footer': !!t.footer })),
+-        { rootClasses: ge, rootStyle: me, otherAttrs: pe } = Se(D, he)
++        ge = t.computed(() => ({ 'cdx-menu--has-footer': !!e.footer })),
++        { rootClasses: me, rootStyle: pe, otherAttrs: be } = Te(L, ge)
+       return {
+-        listBoxStyle: ve,
+-        rootClasses: ge,
+-        rootStyle: me,
+-        otherAttrs: pe,
++        listBoxStyle: he,
++        rootClasses: me,
++        rootStyle: pe,
++        otherAttrs: be,
+         assignTemplateRef: ae,
+         computedMenuEntries: i,
+         computedMenuItems: f,
+         computedShowNoResultsSlot: m,
+         highlightedMenuItem: u,
+-        highlightedViaKeyboard: M,
+-        teleportDisabled: J,
+-        computedTarget: Y,
++        highlightedViaKeyboard: B,
++        teleportDisabled: X,
++        computedTarget: Z,
+         handleMenuItemChange: h,
+         handleKeyNavigation: le,
+-        ariaRelevant: Z,
+-        isMultiselect: x,
++        ariaRelevant: ee,
++        isMultiselect: k,
+         rootElement: oe,
+-        menuListbox: V,
++        menuListbox: N,
+         getGroupWrapperClasses: ue,
+         getMenuItemIndex: se,
+-        getMenuItemBindings: de,
+-        getMenuItemHandlers: ce,
+-        getSlotBindings: fe,
+-        isMenuGroupData: C,
++        getMenuItemBindings: ce,
++        getMenuItemHandlers: fe,
++        getSlotBindings: ve,
++        isMenuGroupData: S,
+       }
+     },
+     methods: {
+       isExpanded() {
+@@ -446,102 +458,103 @@
+       },
+       clearActive() {
+         this.handleMenuItemChange('active', null)
+       },
+-      delegateKeyNavigation(t, { prevent: o = !0, characterNavigation: c = !1 } = {}) {
+-        return this.handleKeyNavigation(t, { prevent: o, characterNavigation: c })
++      delegateKeyNavigation(e, { prevent: o = !0, characterNavigation: c = !1 } = {}) {
++        return this.handleKeyNavigation(e, { prevent: o, characterNavigation: c })
+       },
+     },
+   }),
+-  Ne = ['aria-live', 'aria-relevant', 'aria-multiselectable'],
+-  Ie = { key: 0, class: 'cdx-menu__pending cdx-menu-item' },
+-  Ke = { key: 1, class: 'cdx-menu__no-results cdx-menu-item', role: 'option' },
+-  $e = ['aria-labelledby', 'aria-describedby'],
+-  Le = { class: 'cdx-menu__group__meta' },
+-  Ee = { class: 'cdx-menu__group__meta__text' },
+-  He = ['id'],
+-  Pe = ['id']
+-function De(t, o, c, D, R, L) {
+-  const v = e.resolveComponent('cdx-icon'),
+-    y = e.resolveComponent('cdx-menu-item'),
+-    S = e.resolveComponent('cdx-progress-bar')
++  $e = ['aria-live', 'aria-relevant', 'aria-multiselectable'],
++  Ke = { key: 0, class: 'cdx-menu__pending cdx-menu-item' },
++  Ie = { key: 1, class: 'cdx-menu__no-results cdx-menu-item', role: 'option' },
++  Le = ['aria-labelledby', 'aria-describedby'],
++  Ee = { class: 'cdx-menu__group__meta' },
++  He = { class: 'cdx-menu__group__meta__text' },
++  Pe = ['id'],
++  Re = ['id']
++function De(e, o, c, L, D, E) {
++  const v = t.resolveComponent('cdx-icon'),
++    y = t.resolveComponent('cdx-menu-item'),
++    T = t.resolveComponent('cdx-progress-bar')
+   return (
+-    e.openBlock(),
+-    e.createBlock(
+-      e.Teleport,
+-      { to: t.computedTarget, disabled: t.teleportDisabled },
++    t.openBlock(),
++    t.createBlock(
++      t.Teleport,
++      { to: e.computedTarget, disabled: e.teleportDisabled },
+       [
+-        e.withDirectives(
+-          e.createElementVNode(
++        t.withDirectives(
++          t.createElementVNode(
+             'div',
+             {
+               ref: 'rootElement',
+-              class: e.normalizeClass(['cdx-menu', t.rootClasses]),
+-              style: e.normalizeStyle(t.rootStyle),
++              class: t.normalizeClass(['cdx-menu', e.rootClasses]),
++              style: t.normalizeStyle(e.rootStyle),
+             },
+             [
+-              e.createElementVNode(
++              t.createElementVNode(
+                 'ul',
+-                e.mergeProps(
++                t.mergeProps(
+                   {
+                     ref: 'menuListbox',
+                     class: 'cdx-menu__listbox',
+                     role: 'listbox',
+                     tabindex: '-1',
+-                    style: t.listBoxStyle,
+-                    'aria-live': t.showPending ? 'polite' : void 0,
+-                    'aria-relevant': t.showPending ? t.ariaRelevant : void 0,
+-                    'aria-multiselectable': t.isMultiselect ? !0 : void 0,
++                    style: e.listBoxStyle,
++                    'aria-live': e.showPending ? 'polite' : void 0,
++                    'aria-relevant': e.showPending ? e.ariaRelevant : void 0,
++                    'aria-multiselectable':
++                      e.isMultiselect && e.$attrs.role !== 'menu' ? !0 : void 0,
+                   },
+-                  t.otherAttrs,
+-                  { onMousedown: o[0] || (o[0] = e.withModifiers(() => {}, ['prevent'])) },
++                  e.otherAttrs,
++                  { onMousedown: o[0] || (o[0] = t.withModifiers(() => {}, ['prevent'])) },
+                 ),
+                 [
+-                  t.showPending && t.computedMenuItems.length === 0 && t.$slots.pending
+-                    ? (e.openBlock(),
+-                      e.createElementBlock('li', Ie, [e.renderSlot(t.$slots, 'pending')]))
+-                    : e.createCommentVNode('v-if', !0),
+-                  t.computedShowNoResultsSlot
+-                    ? (e.openBlock(),
+-                      e.createElementBlock('li', Ke, [e.renderSlot(t.$slots, 'no-results')]))
+-                    : e.createCommentVNode('v-if', !0),
+-                  (e.openBlock(!0),
+-                  e.createElementBlock(
+-                    e.Fragment,
++                  e.showPending && e.computedMenuItems.length === 0 && e.$slots.pending
++                    ? (t.openBlock(),
++                      t.createElementBlock('li', Ke, [t.renderSlot(e.$slots, 'pending')]))
++                    : t.createCommentVNode('v-if', !0),
++                  e.computedShowNoResultsSlot
++                    ? (t.openBlock(),
++                      t.createElementBlock('li', Ie, [t.renderSlot(e.$slots, 'no-results')]))
++                    : t.createCommentVNode('v-if', !0),
++                  (t.openBlock(!0),
++                  t.createElementBlock(
++                    t.Fragment,
+                     null,
+-                    e.renderList(
+-                      t.computedMenuEntries,
++                    t.renderList(
++                      e.computedMenuEntries,
+                       (i, f) => (
+-                        e.openBlock(),
+-                        e.createElementBlock(
+-                          e.Fragment,
++                        t.openBlock(),
++                        t.createElementBlock(
++                          t.Fragment,
+                           { key: f },
+                           [
+-                            t.isMenuGroupData(i)
+-                              ? (e.openBlock(),
+-                                e.createElementBlock(
++                            e.isMenuGroupData(i)
++                              ? (t.openBlock(),
++                                t.createElementBlock(
+                                   'li',
+                                   {
+                                     key: 0,
+-                                    class: e.normalizeClass([
++                                    class: t.normalizeClass([
+                                       'cdx-menu__group-wrapper',
+-                                      t.getGroupWrapperClasses(i),
++                                      e.getGroupWrapperClasses(i),
+                                     ]),
+                                   },
+                                   [
+-                                    e.createElementVNode(
++                                    t.createElementVNode(
+                                       'ul',
+                                       {
+                                         class: 'cdx-menu__group',
+                                         role: 'group',
+                                         'aria-labelledby': i.id + '-label',
+                                         'aria-describedby': i.id + '-description',
+                                       },
+                                       [
+-                                        e.createElementVNode('span', Le, [
++                                        t.createElementVNode('span', Ee, [
+                                           i.icon
+-                                            ? (e.openBlock(),
+-                                              e.createBlock(
++                                            ? (t.openBlock(),
++                                              t.createBlock(
+                                                 v,
+                                                 {
+                                                   key: 0,
+                                                   class: 'cdx-menu__group__icon',
+@@ -550,66 +563,66 @@
+                                                 null,
+                                                 8,
+                                                 ['icon'],
+                                               ))
+-                                            : e.createCommentVNode('v-if', !0),
+-                                          e.createElementVNode('span', Ee, [
+-                                            e.createElementVNode(
++                                            : t.createCommentVNode('v-if', !0),
++                                          t.createElementVNode('span', He, [
++                                            t.createElementVNode(
+                                               'span',
+                                               {
+                                                 id: i.id + '-label',
+                                                 class: 'cdx-menu__group__label',
+                                               },
+-                                              e.toDisplayString(i.label),
++                                              t.toDisplayString(i.label),
+                                               9,
+-                                              He,
++                                              Pe,
+                                             ),
+                                             i.description
+-                                              ? (e.openBlock(),
+-                                                e.createElementBlock(
++                                              ? (t.openBlock(),
++                                                t.createElementBlock(
+                                                   'span',
+                                                   {
+                                                     key: 0,
+                                                     id: i.id + '-description',
+                                                     class: 'cdx-menu__group__description',
+                                                   },
+-                                                  e.toDisplayString(i.description),
++                                                  t.toDisplayString(i.description),
+                                                   9,
+-                                                  Pe,
++                                                  Re,
+                                                 ))
+-                                              : e.createCommentVNode('v-if', !0),
++                                              : t.createCommentVNode('v-if', !0),
+                                           ]),
+                                         ]),
+-                                        (e.openBlock(!0),
+-                                        e.createElementBlock(
+-                                          e.Fragment,
++                                        (t.openBlock(!0),
++                                        t.createElementBlock(
++                                          t.Fragment,
+                                           null,
+-                                          e.renderList(
++                                          t.renderList(
+                                             i.items,
+                                             (m) => (
+-                                              e.openBlock(),
+-                                              e.createBlock(
++                                              t.openBlock(),
++                                              t.createBlock(
+                                                 y,
+-                                                e.mergeProps(
++                                                t.mergeProps(
+                                                   {
+                                                     key: m.value,
+                                                     ref_for: !0,
+                                                     ref: (u) =>
+-                                                      t.assignTemplateRef(u, t.getMenuItemIndex(m)),
++                                                      e.assignTemplateRef(u, e.getMenuItemIndex(m)),
+                                                     class: 'cdx-menu__group__item',
+                                                   },
+                                                   { ref_for: !0 },
+-                                                  t.getMenuItemBindings(m),
+-                                                  e.toHandlers(t.getMenuItemHandlers(m)),
++                                                  e.getMenuItemBindings(m),
++                                                  t.toHandlers(e.getMenuItemHandlers(m)),
+                                                 ),
+                                                 {
+-                                                  default: e.withCtx(() => [
+-                                                    e.renderSlot(
+-                                                      t.$slots,
++                                                  default: t.withCtx(() => [
++                                                    t.renderSlot(
++                                                      e.$slots,
+                                                       'default',
+-                                                      e.mergeProps(
++                                                      t.mergeProps(
+                                                         { ref_for: !0 },
+-                                                        t.getSlotBindings(m),
++                                                        e.getSlotBindings(m),
+                                                       ),
+                                                     ),
+                                                   ]),
+                                                   _: 2,
+@@ -621,32 +634,32 @@
+                                           128,
+                                         )),
+                                       ],
+                                       8,
+-                                      $e,
++                                      Le,
+                                     ),
+                                   ],
+                                   2,
+                                 ))
+-                              : (e.openBlock(),
+-                                e.createBlock(
++                              : (t.openBlock(),
++                                t.createBlock(
+                                   y,
+-                                  e.mergeProps(
++                                  t.mergeProps(
+                                     {
+                                       key: 1,
+                                       ref_for: !0,
+-                                      ref: (m) => t.assignTemplateRef(m, t.getMenuItemIndex(i)),
++                                      ref: (m) => e.assignTemplateRef(m, e.getMenuItemIndex(i)),
+                                     },
+                                     { ref_for: !0 },
+-                                    t.getMenuItemBindings(i),
+-                                    e.toHandlers(t.getMenuItemHandlers(i)),
++                                    e.getMenuItemBindings(i),
++                                    t.toHandlers(e.getMenuItemHandlers(i)),
+                                   ),
+                                   {
+-                                    default: e.withCtx(() => [
+-                                      e.renderSlot(
+-                                        t.$slots,
++                                    default: t.withCtx(() => [
++                                      t.renderSlot(
++                                        e.$slots,
+                                         'default',
+-                                        e.mergeProps({ ref_for: !0 }, t.getSlotBindings(i)),
++                                        t.mergeProps({ ref_for: !0 }, e.getSlotBindings(i)),
+                                       ),
+                                     ]),
+                                     _: 2,
+                                   },
+@@ -658,25 +671,25 @@
+                       ),
+                     ),
+                     128,
+                   )),
+-                  t.showPending
+-                    ? (e.openBlock(),
+-                      e.createBlock(S, { key: 2, class: 'cdx-menu__progress-bar', inline: !0 }))
+-                    : e.createCommentVNode('v-if', !0),
++                  e.showPending
++                    ? (t.openBlock(),
++                      t.createBlock(T, { key: 2, class: 'cdx-menu__progress-bar', inline: !0 }))
++                    : t.createCommentVNode('v-if', !0),
+                 ],
+                 16,
+-                Ne,
++                $e,
+               ),
+             ],
+             6,
+           ),
+-          [[e.vShow, t.expanded]],
++          [[t.vShow, e.expanded]],
+         ),
+       ],
+       8,
+       ['to', 'disabled'],
+     )
+   )
+ }
+-const Re = Te._export_sfc(Ve, [['render', De]])
+-module.exports = Re
++const Ae = Ve._export_sfc(Ne, [['render', De]])
++module.exports = Ae

@@ -1,0 +1,380 @@
+Index: dist/modules/CdxMenuButton.cjs
+===================================================================
+--- dist/modules/CdxMenuButton.cjs
++++ dist/modules/CdxMenuButton.cjs
+@@ -1,16 +1,16 @@
+ 'use strict'
+-const t = require('vue'),
+-  q = require('./CdxButton.cjs'),
+-  w = require('./CdxMenu.cjs'),
+-  B = require('./useFieldData.cjs'),
+-  k = require('./useFloatingMenu.cjs'),
+-  S = require('./useModelWrapper.cjs'),
+-  A = require('./useSplitAttributes.cjs'),
+-  K = require('./_plugin-vue_export-helper.js'),
+-  $ = t.defineComponent({
++const n = require('vue'),
++  D = require('./CdxButton.cjs'),
++  N = require('./CdxMenu.cjs'),
++  S = require('./useFieldData.cjs'),
++  V = require('./useFloatingMenu.cjs'),
++  F = require('./useModelWrapper.cjs'),
++  T = require('./useSplitAttributes.cjs'),
++  x = require('./_plugin-vue_export-helper.js'),
++  W = n.defineComponent({
+     name: 'CdxMenuButton',
+-    components: { CdxButton: q, CdxMenu: w },
++    components: { CdxButton: D, CdxMenu: N },
+     inheritAttrs: !1,
+     props: {
+       selected: { type: [String, Number, Array, null], required: !0 },
+       menuItems: { type: Array, required: !0 },
+@@ -19,139 +19,268 @@
+       weight: { type: String, default: 'quiet' },
+       disabled: { type: Boolean, default: !1 },
+       footer: { type: Object, default: null },
+     },
+-    emits: ['update:selected', 'load-more'],
+-    setup(e, { emit: o, attrs: i }) {
+-      const r = t.ref(),
+-        l = t.ref(),
+-        m = t.toRef(e, 'selected'),
+-        a = S(m, o, 'update:selected'),
+-        n = t.ref(!1),
+-        d = t.useId(),
+-        f = t.useId(),
+-        { computedDisabled: p } = B(t.toRef(e, 'disabled')),
+-        { rootClasses: c, rootStyle: b, otherAttrs: g } = A(i)
+-      let s = !1
+-      function y(u) {
+-        if (!(!r.value || p.value || e.menuItems.length === 0 || u.key === ' ')) {
+-          if (u.key === 'Enter') {
+-            const C = r.value.getHighlightedMenuItem(),
+-              I = r.value.getHighlightedViaKeyboard()
+-            ;(n.value && C && I
+-              ? r.value.delegateKeyNavigation(u)
+-              : (u.preventDefault(), (n.value = !n.value)),
+-              (s = !0))
++    emits: ['update:selected', 'load-more', 'update:expanded'],
++    setup(t, { emit: d, attrs: y }) {
++      const r = n.ref(),
++        s = n.ref(),
++        h = n.toRef(t, 'selected'),
++        c = F(h, d, 'update:selected'),
++        a = n.ref(!1),
++        i = n.useId(),
++        w = n.useId(),
++        { computedDisabled: b } = S(n.toRef(t, 'disabled')),
++        { rootClasses: C, rootStyle: K, otherAttrs: M } = T(y)
++      let f = !1
++      function m() {
++        ;((f = !0),
++          document.addEventListener(
++            'keyup',
++            () => {
++              setTimeout(() => {
++                f = !1
++              })
++            },
++            { once: !0, capture: !0 },
++          ))
++      }
++      function p() {
++        var e
++        return (e = s.value) == null ? void 0 : e.$el
++      }
++      function g(e) {
++        var o, u
++        return (
++          !!e &&
++          !!((u = (o = r.value) == null ? void 0 : o.getRootElement()) != null && u.contains(e))
++        )
++      }
++      function I(e) {
++        const o = () => {
++          const u = document.getElementById(e)
++          return (u == null || u.focus({ preventScroll: !0 }), !!u && document.activeElement === u)
++        }
++        o() ||
++          requestAnimationFrame(() => {
++            a.value && o()
++          })
++      }
++      function k(e) {
++        ;((a.value = !0),
++          n.nextTick(() => {
++            var u
++            const o = e === 'first' ? 'Home' : 'End'
++            ;(u = r.value) == null ||
++              u.delegateKeyNavigation(new KeyboardEvent('keydown', { key: o }))
++          }))
++      }
++      function A(e) {
++        if (!(!r.value || b.value || t.menuItems.length === 0)) {
++          if (e.key === 'Enter' || e.key === ' ') {
++            if (e.repeat) {
++              e.preventDefault()
++              return
++            }
++            const o = r.value.getHighlightedMenuItem(),
++              u = r.value.getHighlightedViaKeyboard()
++            if (a.value && o && u) r.value.delegateKeyNavigation(e)
++            else if (a.value) (e.preventDefault(), (a.value = !1))
++            else {
++              ;(e.preventDefault(), m(), k('first'))
++              return
++            }
++            m()
+             return
+           }
+-          r.value.delegateKeyNavigation(u)
++          if (!a.value && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
++            ;(e.preventDefault(), k(e.key === 'ArrowDown' ? 'first' : 'last'))
++            return
++          }
++          r.value.delegateKeyNavigation(e)
+         }
+       }
+-      function v() {
+-        if (s) {
+-          s = !1
++      function E(e) {
++        var u, l
++        if (!r.value) return
++        if (e.key === 'Tab') {
++          ;((a.value = !1), (u = p()) == null || u.focus())
+           return
+         }
+-        n.value = !n.value
++        if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {
++          e.preventDefault()
++          return
++        }
++        const o = r.value.getComputedMenuItems().find((v) => v.id === e.target.id)
++        ;(o &&
++          !(
++            r.value.getHighlightedViaKeyboard() &&
++            ((l = r.value.getHighlightedMenuItem()) == null ? void 0 : l.id) === o.id
++          ) &&
++          r.value.handleMenuItemChange('highlightedViaKeyboard', o),
++          r.value.delegateKeyNavigation(e, { characterNavigation: !0 }),
++          e.key === 'Enter' && Array.isArray(t.selected) && o && !o.disabled && (a.value = !1),
++          (e.key === 'Enter' || e.key === ' ') && !a.value && m())
+       }
+-      function h() {
+-        n.value = !1
++      function q() {
++        if (f) {
++          f = !1
++          return
++        }
++        if (a.value) {
++          a.value = !1
++          return
++        }
++        ;((a.value = !0),
++          n.nextTick(() => {
++            var o, u, l
++            const e =
++              (l = (o = r.value) == null ? void 0 : o.getHighlightedMenuItem()) != null
++                ? l
++                : (u = r.value) == null
++                  ? void 0
++                  : u.getComputedMenuItems().find((v) => !v.disabled)
++            e && I(e.id)
++          }))
+       }
++      function B(e) {
++        g(e.relatedTarget) || (a.value = !1)
++      }
++      function H(e) {
++        !g(e.relatedTarget) && e.relatedTarget !== p() && (a.value = !1)
++      }
++      const $ = n.computed(() => {
++        var o, u
++        const e = (o = r.value) == null ? void 0 : o.getHighlightedMenuItem()
++        return e && (u = r.value) != null && u.getHighlightedViaKeyboard() ? e.id : void 0
++      })
+       return (
+-        k(l, r, { useAvailableWidth: !0, placement: 'bottom-start', offset: 4 }),
++        n.watch(
++          $,
++          (e) => {
++            e && I(e)
++          },
++          { flush: 'post' },
++        ),
++        n.watch(a, (e) => {
++          var o
++          ;(d('update:expanded', e),
++            !e && g(document.activeElement) && ((o = p()) == null || o.focus()))
++        }),
++        V(s, r, { useAvailableWidth: !0, placement: 'bottom-start', offset: 4 }),
+         {
+-          computedDisabled: p,
+-          expanded: n,
++          computedDisabled: b,
++          expanded: a,
+           menu: r,
+-          menuId: f,
+-          modelWrapper: a,
+-          onKeydown: y,
+-          onClick: v,
+-          onBlur: h,
+-          button: l,
+-          buttonId: d,
+-          rootClasses: c,
+-          rootStyle: b,
+-          otherAttrs: g,
++          menuId: w,
++          modelWrapper: c,
++          onKeydown: A,
++          onMenuKeydown: E,
++          onClick: q,
++          onBlur: B,
++          onMenuFocusout: H,
++          button: s,
++          buttonId: i,
++          rootClasses: C,
++          rootStyle: K,
++          otherAttrs: M,
+         }
+       )
+     },
++    methods: {
++      focus() {
++        this.$refs.button.$el.focus()
++      },
++    },
+   }),
+-  M = { class: 'cdx-menu-button__menu-wrapper' }
+-function N(e, o, i, r, l, m) {
+-  const a = t.resolveComponent('cdx-button'),
+-    n = t.resolveComponent('cdx-menu')
++  P = { class: 'cdx-menu-button__menu-wrapper' }
++function R(t, d, y, r, s, h) {
++  const c = n.resolveComponent('cdx-button'),
++    a = n.resolveComponent('cdx-menu')
+   return (
+-    t.openBlock(),
+-    t.createElementBlock(
++    n.openBlock(),
++    n.createElementBlock(
+       'div',
+       {
+-        class: t.normalizeClass(['cdx-menu-button', e.rootClasses]),
+-        style: t.normalizeStyle(e.rootStyle),
++        class: n.normalizeClass(['cdx-menu-button', t.rootClasses]),
++        style: n.normalizeStyle(t.rootStyle),
+       },
+       [
+-        t.createVNode(
+-          a,
+-          t.mergeProps({ id: e.buttonId, ref: 'button' }, e.otherAttrs, {
+-            disabled: e.computedDisabled,
+-            weight: e.weight,
+-            action: e.action,
++        n.createVNode(
++          c,
++          n.mergeProps({ id: t.buttonId, ref: 'button' }, t.otherAttrs, {
++            disabled: t.computedDisabled,
++            weight: t.weight,
++            action: t.action,
+             'aria-haspopup': 'menu',
+-            'aria-controls': e.menuId,
+-            'aria-expanded': e.expanded,
+-            onClick: e.onClick,
+-            onBlur: e.onBlur,
+-            onKeydown: e.onKeydown,
++            'aria-controls': t.menuId,
++            'aria-expanded': t.expanded,
++            class: { 'cdx-button--is-active': t.expanded },
++            onClick: t.onClick,
++            onBlur: t.onBlur,
++            onKeydown: t.onKeydown,
+           }),
+-          { default: t.withCtx(() => [t.renderSlot(e.$slots, 'default')]), _: 3 },
++          { default: n.withCtx(() => [n.renderSlot(t.$slots, 'default')]), _: 3 },
+           16,
+           [
+             'id',
+             'disabled',
+             'weight',
+             'action',
+             'aria-controls',
+             'aria-expanded',
++            'class',
+             'onClick',
+             'onBlur',
+             'onKeydown',
+           ],
+         ),
+-        t.createElementVNode('div', M, [
+-          t.createVNode(
+-            n,
+-            t.mergeProps(
++        n.createElementVNode('div', P, [
++          n.createVNode(
++            a,
++            n.mergeProps(
+               {
+-                id: e.menuId,
++                id: t.menuId,
+                 ref: 'menu',
+-                selected: e.modelWrapper,
+-                'onUpdate:selected': o[0] || (o[0] = (d) => (e.modelWrapper = d)),
+-                expanded: e.expanded,
+-                'onUpdate:expanded': o[1] || (o[1] = (d) => (e.expanded = d)),
++                selected: t.modelWrapper,
++                'onUpdate:selected': d[0] || (d[0] = (i) => (t.modelWrapper = i)),
++                expanded: t.expanded,
++                'onUpdate:expanded': d[1] || (d[1] = (i) => (t.expanded = i)),
+                 class: 'cdx-menu-button__menu',
+-                'menu-items': e.menuItems,
++                'menu-items': t.menuItems,
+               },
+-              e.menuConfig,
++              t.menuConfig,
+               {
+                 role: 'menu',
+-                'aria-labelledby': e.buttonId,
+-                footer: e.footer,
+-                onLoadMore: o[2] || (o[2] = (d) => e.$emit('load-more')),
++                'aria-labelledby': t.buttonId,
++                footer: t.footer,
++                onKeydown: t.onMenuKeydown,
++                onFocusout: t.onMenuFocusout,
++                onLoadMore: d[2] || (d[2] = (i) => t.$emit('load-more')),
+               },
+             ),
+             {
+-              default: t.withCtx(({ menuItem: d }) => [
+-                t.renderSlot(e.$slots, 'menu-item', { menuItem: d }),
++              default: n.withCtx(({ menuItem: i }) => [
++                n.renderSlot(t.$slots, 'menu-item', { menuItem: i }),
+               ]),
+               _: 3,
+             },
+             16,
+-            ['id', 'selected', 'expanded', 'menu-items', 'aria-labelledby', 'footer'],
++            [
++              'id',
++              'selected',
++              'expanded',
++              'menu-items',
++              'aria-labelledby',
++              'footer',
++              'onKeydown',
++              'onFocusout',
++            ],
+           ),
+         ]),
+       ],
+       6,
+     )
+   )
+ }
+-const V = K._export_sfc($, [['render', N]])
+-module.exports = V
++const U = x._export_sfc(W, [['render', R]])
++module.exports = U

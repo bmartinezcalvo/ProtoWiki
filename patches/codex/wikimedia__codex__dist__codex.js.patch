@@ -1,0 +1,801 @@
+Index: dist/codex.js
+===================================================================
+--- dist/codex.js
++++ dist/codex.js
+@@ -134,9 +134,8 @@
+   E1 = '<path d="M19 6.4v7.199L13.6 19H6.4L1 13.599v-7.2L6.4 1h7.2zM9 14v2h2v-2zm0-9v7h2V5z"/>',
+   N1 = '<path d="m16.7 8-6 6H9.3l-6-6 1.4-1.4 5.3 5.3 5.3-5.3z"/>',
+   M0 =
+     '<path d="M15 15H5l3.5-4 2 2L15 8z"/><path d="M19 19H1V1h18zM3 17h14V3H3z"/><circle cx="6.5" cy="6.5" r="1.5"/>',
+-  I0 = '<path d="M19 19H1V1h18zm-8.5-6-2-2L5 15h10V8zm-4-8a1.5 1.5 0 100 3 1.5 1.5 0 000-3"/>',
+   M =
+     '<path d="M13 20H7v-2h6zM10 0c1.938 0 3.58.556 4.745 1.644C15.918 2.738 16.5 4.27 16.5 6c0 2.22-1.15 3.732-2.04 4.727-.644.72-.96 1.633-.96 2.662V16h-7v-2.611c0-1.029-.317-1.942-.96-2.662C4.65 9.732 3.5 8.22 3.5 6c0-1.627.593-3.145 1.743-4.255C6.395.634 8.032 0 10 0"/>',
+   q0 = '<path d="M10 1a9 9 0 110 18 9 9 0 010-18M8 9v2h1v2H8v2h4v-2h-1V9zm1-4v2h2V5z"/>',
+   O2 = '<path d="M6 17H4V3h2zM16.417 4.707 11.124 10l5.293 5.293-1.414 1.414-6-6V9.293l6-6z"/>',
+@@ -158,9 +157,8 @@
+   M6 = S1,
+   y6 = E1,
+   F6 = N1,
+   _6 = M0,
+-  o7 = I0,
+   V7 = {
+     langCodeMap: {
+       ar: M,
+     },
+@@ -606,14 +604,18 @@
+       var _a
+       setActive(false)
+       ;(_a = button.value) == null ? void 0 : _a.click()
+     }
++    function onBlur() {
++      setActive(false)
++    }
+     return {
+       button,
+       rootClasses,
+       onClick,
+       onKeyDown,
+       onKeyUp,
++      onBlur,
+     }
+   },
+ })
+ function _sfc_render$D(_ctx, _cache, $props, $setup, $data, $options) {
+@@ -635,9 +637,10 @@
+           (_cache[1] = withKeys(
+             (...args) => _ctx.onKeyUp && _ctx.onKeyUp(...args),
+             ['space', 'enter'],
+           )),
+-        onClick: _cache[2] || (_cache[2] = (...args) => _ctx.onClick && _ctx.onClick(...args)),
++        onBlur: _cache[2] || (_cache[2] = (...args) => _ctx.onBlur && _ctx.onBlur(...args)),
++        onClick: _cache[3] || (_cache[3] = (...args) => _ctx.onClick && _ctx.onClick(...args)),
+       },
+       [renderSlot(_ctx.$slots, 'default')],
+       34,
+       /* CLASS, NEED_HYDRATION */
+@@ -1085,9 +1088,9 @@
+      * Thumbnail placeholder icon.
+      */
+     placeholderIcon: {
+       type: [String, Object],
+-      default: o7,
++      default: _6,
+     },
+   },
+   setup: (props) => {
+     const thumbnailLoaded = ref(false)
+@@ -1291,16 +1294,27 @@
+       cardLink,
+     }
+   },
+ })
+-const _hoisted_1$v = { class: 'cdx-card__text' }
++const _hoisted_1$v = {
++  key: 0,
++  class: 'cdx-card__text__header-start',
++}
+ const _hoisted_2$k = { class: 'cdx-card__text__title' }
+ const _hoisted_3$d = {
+-  key: 0,
+-  class: 'cdx-card__text__description',
++  key: 1,
++  class: 'cdx-card__text__header-end',
+ }
+ const _hoisted_4$b = {
+-  key: 1,
++  key: 2,
++  class: 'cdx-card__text__description',
++}
++const _hoisted_5$a = {
++  key: 3,
++  class: 'cdx-card__text__footer',
++}
++const _hoisted_6$9 = {
++  key: 4,
+   class: 'cdx-card__text__supporting-text',
+ }
+ function _sfc_render$z(_ctx, _cache, $props, $setup, $data, $options) {
+   const _component_cdx_thumbnail = resolveComponent('cdx-thumbnail')
+@@ -1319,8 +1333,11 @@
+             // Include dynamic classes in the template so that $slots is reactive.
+             'cdx-card--title-only':
+               !_ctx.$slots.description &&
+               !_ctx.$slots['supporting-text'] &&
++              !_ctx.$slots['header-start'] &&
++              !_ctx.$slots['header-end'] &&
++              !_ctx.$slots.footer &&
+               _ctx.thumbnailPosition !== 'block-start',
+             ['cdx-card--thumbnail-position-'.concat(_ctx.thumbnailPosition)]:
+               (_ctx.thumbnail || _ctx.forceThumbnail) && _ctx.thumbnailPosition !== 'inline-start',
+             ['cdx-card--separation-'.concat(_ctx.separation)]: _ctx.separation !== 'outline',
+@@ -1347,35 +1364,65 @@
+                 null,
+                 8,
+                 ['thumbnail', 'placeholder-icon'],
+               ))
+-            : _ctx.icon
+-              ? (openBlock(),
+-                createBlock(
+-                  _component_cdx_icon,
+-                  {
+-                    key: 1,
+-                    icon: _ctx.icon,
+-                    class: 'cdx-card__icon',
+-                  },
+-                  null,
+-                  8,
+-                  ['icon'],
+-                ))
+-              : createCommentVNode('v-if', true),
+-          createElementVNode('span', _hoisted_1$v, [
+-            createElementVNode('span', _hoisted_2$k, [renderSlot(_ctx.$slots, 'title')]),
+-            _ctx.$slots.description
+-              ? (openBlock(),
+-                createElementBlock('span', _hoisted_3$d, [renderSlot(_ctx.$slots, 'description')]))
+-              : createCommentVNode('v-if', true),
+-            _ctx.$slots['supporting-text']
+-              ? (openBlock(),
+-                createElementBlock('span', _hoisted_4$b, [
+-                  renderSlot(_ctx.$slots, 'supporting-text'),
+-                ]))
+-              : createCommentVNode('v-if', true),
+-          ]),
++            : createCommentVNode('v-if', true),
++          createElementVNode(
++            'span',
++            {
++              class: normalizeClass([
++                'cdx-card__text',
++                { 'cdx-card__text--has-header-end': _ctx.$slots['header-end'] },
++              ]),
++            },
++            [
++              _ctx.$slots['header-start']
++                ? (openBlock(),
++                  createElementBlock('span', _hoisted_1$v, [
++                    renderSlot(_ctx.$slots, 'header-start'),
++                  ]))
++                : createCommentVNode('v-if', true),
++              createElementVNode('span', _hoisted_2$k, [
++                _ctx.icon && !_ctx.thumbnail && !_ctx.forceThumbnail
++                  ? (openBlock(),
++                    createBlock(
++                      _component_cdx_icon,
++                      {
++                        key: 0,
++                        icon: _ctx.icon,
++                        class: 'cdx-card__icon',
++                      },
++                      null,
++                      8,
++                      ['icon'],
++                    ))
++                  : createCommentVNode('v-if', true),
++                renderSlot(_ctx.$slots, 'title'),
++              ]),
++              _ctx.$slots['header-end']
++                ? (openBlock(),
++                  createElementBlock('span', _hoisted_3$d, [renderSlot(_ctx.$slots, 'header-end')]))
++                : createCommentVNode('v-if', true),
++              _ctx.$slots.description
++                ? (openBlock(),
++                  createElementBlock('span', _hoisted_4$b, [
++                    renderSlot(_ctx.$slots, 'description'),
++                  ]))
++                : createCommentVNode('v-if', true),
++              _ctx.$slots.footer
++                ? (openBlock(),
++                  createElementBlock('span', _hoisted_5$a, [renderSlot(_ctx.$slots, 'footer')]))
++                : createCommentVNode('v-if', true),
++              _ctx.$slots['supporting-text']
++                ? (openBlock(),
++                  createElementBlock('span', _hoisted_6$9, [
++                    renderSlot(_ctx.$slots, 'supporting-text'),
++                  ]))
++                : createCommentVNode('v-if', true),
++            ],
++            2,
++            /* CLASS */
++          ),
+         ]),
+         _: 3,
+         /* FORWARDED */
+       },
+@@ -4172,9 +4219,11 @@
+         createVNode(
+           _component_cdx_button,
+           {
+             class: 'cdx-input-chip__button',
++            type: 'button',
+             weight: 'quiet',
++            size: 'small',
+             tabindex: '-1',
+             'aria-hidden': 'true',
+             disabled: _ctx.disabled || _ctx.readonly,
+             onClick:
+@@ -4957,8 +5006,9 @@
+       // the item will be selected.
+       'cdx-menu-item--active': props.active && props.highlighted,
+       'cdx-menu-item--highlighted': props.highlighted,
+       'cdx-menu-item--destructive': props.action && props.action === 'destructive',
++      'cdx-menu-item--progressive': props.action && props.action === 'progressive',
+       'cdx-menu-item--enabled': !props.disabled,
+       'cdx-menu-item--disabled': props.disabled,
+       'cdx-menu-item--highlight-query': highlightQuery.value,
+       'cdx-menu-item--bold-label': props.boldLabel,
+@@ -5104,9 +5154,14 @@
+                         createElementBlock(
+                           Fragment,
+                           { key: 2 },
+                           [
+-                            _cache[4] || (_cache[4] = createTextVNode(toDisplayString(' ') + ' ')),
++                            _cache[4] ||
++                              (_cache[4] = createTextVNode(
++                                toDisplayString(' ') + ' ',
++                                -1,
++                                /* CACHED */
++                              )),
+                             _ctx.highlightQuery
+                               ? (openBlock(),
+                                 createBlock(
+                                   _component_cdx_search_result_title,
+@@ -5150,9 +5205,14 @@
+                         createElementBlock(
+                           Fragment,
+                           { key: 3 },
+                           [
+-                            _cache[5] || (_cache[5] = createTextVNode(toDisplayString(' ') + ' ')),
++                            _cache[5] ||
++                              (_cache[5] = createTextVNode(
++                                toDisplayString(' ') + ' ',
++                                -1,
++                                /* CACHED */
++                              )),
+                             createElementVNode(
+                               'span',
+                               {
+                                 class: 'cdx-menu-item__text__supporting-text',
+@@ -6069,22 +6129,34 @@
+     }
+     function getMenuItemIndex(menuItem) {
+       return computedMenuItems.value.indexOf(menuItem)
+     }
++    function getMenuRoleBindings(menuItem) {
++      const checkable = isMultiselect.value || props.selected !== null
++      return {
++        role: isMultiselect.value ? 'menuitemcheckbox' : checkable ? 'menuitemradio' : 'menuitem',
++        tabindex: -1,
++        'aria-selected': void 0,
++        'aria-checked': checkable ? String(isItemSelected(menuItem.value)) : void 0,
++      }
++    }
+     function getMenuItemBindings(menuItem) {
+       var _a, _b
+       return __spreadValues(
+-        {
+-          selected: isItemSelected(menuItem.value),
+-          active: menuItem.value === ((_a = activeMenuItem.value) == null ? void 0 : _a.value),
+-          highlighted:
+-            menuItem.value === ((_b = highlightedMenuItem.value) == null ? void 0 : _b.value),
+-          showThumbnail: props.showThumbnail,
+-          boldLabel: props.boldLabel,
+-          hideDescriptionOverflow: props.hideDescriptionOverflow,
+-          searchQuery: props.searchQuery,
+-          multiselect: isMultiselect.value,
+-        },
++        __spreadValues(
++          {
++            selected: isItemSelected(menuItem.value),
++            active: menuItem.value === ((_a = activeMenuItem.value) == null ? void 0 : _a.value),
++            highlighted:
++              menuItem.value === ((_b = highlightedMenuItem.value) == null ? void 0 : _b.value),
++            showThumbnail: props.showThumbnail,
++            boldLabel: props.boldLabel,
++            hideDescriptionOverflow: props.hideDescriptionOverflow,
++            searchQuery: props.searchQuery,
++            multiselect: isMultiselect.value,
++          },
++          attrs.role === 'menu' ? getMenuRoleBindings(menuItem) : {},
++        ),
+         menuItem,
+       )
+     }
+     function getMenuItemHandlers(menuItem) {
+@@ -6299,9 +6371,10 @@
+                     tabindex: '-1',
+                     style: _ctx.listBoxStyle,
+                     'aria-live': _ctx.showPending ? 'polite' : void 0,
+                     'aria-relevant': _ctx.showPending ? _ctx.ariaRelevant : void 0,
+-                    'aria-multiselectable': _ctx.isMultiselect ? true : void 0,
++                    'aria-multiselectable':
++                      _ctx.isMultiselect && _ctx.$attrs.role !== 'menu' ? true : void 0,
+                   },
+                   _ctx.otherAttrs,
+                   {
+                     onMousedown: _cache[0] || (_cache[0] = withModifiers(() => {}, ['prevent'])),
+@@ -7908,9 +7981,9 @@
+   },
+ })
+ const __injectCSSVars__ = () => {
+   useCssVars((_ctx) => ({
+-    '17e0a1f0': _ctx.fixedHeightRem,
++    v435fd95c: _ctx.fixedHeightRem,
+   }))
+ }
+ const __setup__ = __default__.setup
+ __default__.setup = __setup__
+@@ -8730,13 +8803,13 @@
+                   },
+                   {
+                     default: withCtx(() => [
+                       _ctx.status === 'warning' && _ctx.$slots.warning
+-                        ? renderSlot(_ctx.$slots, 'warning', { key: 0 })
++                        ? renderSlot(_ctx.$slots, 'warning', {}, void 0, void 0, 0)
+                         : _ctx.status === 'error' && _ctx.$slots.error
+-                          ? renderSlot(_ctx.$slots, 'error', { key: 1 })
++                          ? renderSlot(_ctx.$slots, 'error', {}, void 0, void 0, 1)
+                           : _ctx.status === 'success' && _ctx.$slots.success
+-                            ? renderSlot(_ctx.$slots, 'success', { key: 2 })
++                            ? renderSlot(_ctx.$slots, 'success', {}, void 0, void 0, 2)
+                             : (openBlock(),
+                               createElementBlock(
+                                 Fragment,
+                                 { key: 3 },
+@@ -9476,8 +9549,15 @@
+     CdxButton,
+     CdxMenu,
+   },
+   inheritAttrs: false,
++  // expose is temporarily disabled to work around a Vue / vue-tsc bug, see
++  // https://github.com/vuejs/language-tools/issues/5069
++  /*
++  expose: [
++  	'focus'
++  ],
++  */
+   props: {
+     /**
+      * Value of the current selection.
+      *
+@@ -9564,8 +9644,16 @@
+      * If it is possible to add or load more menu items, now would be a good moment
+      * so that the user can experience infinite scrolling.
+      */
+     'load-more',
++    /**
++     * When the menu opens or closes.
++     *
++     * This event is for notification only.
++     *
++     * @property {boolean} expanded Whether the menu is now expanded
++     */
++    'update:expanded',
+   ],
+   setup(props, { emit, attrs }) {
+     const menu = ref()
+     const button = ref()
+@@ -9576,36 +9664,182 @@
+     const menuId = useId()
+     const { computedDisabled } = useFieldData(toRef(props, 'disabled'))
+     const { rootClasses, rootStyle, otherAttrs } = useSplitAttributes(attrs)
+     let keyboardActionHandled = false
++    function suppressNextClick() {
++      keyboardActionHandled = true
++      document.addEventListener(
++        'keyup',
++        () => {
++          setTimeout(() => {
++            keyboardActionHandled = false
++          })
++        },
++        { once: true, capture: true },
++      )
++    }
++    function getButtonElement() {
++      var _a
++      return (_a = button.value) == null ? void 0 : _a.$el
++    }
++    function isInMenu(element) {
++      var _a, _b
++      return (
++        !!element &&
++        !!((_b = (_a = menu.value) == null ? void 0 : _a.getRootElement()) == null
++          ? void 0
++          : _b.contains(element))
++      )
++    }
++    function focusMenuItem(id) {
++      const tryFocus = () => {
++        const itemElement = document.getElementById(id)
++        itemElement == null ? void 0 : itemElement.focus({ preventScroll: true })
++        return !!itemElement && document.activeElement === itemElement
++      }
++      if (!tryFocus()) {
++        requestAnimationFrame(() => {
++          if (expanded.value) {
++            tryFocus()
++          }
++        })
++      }
++    }
++    function openAndHighlight(position) {
++      expanded.value = true
++      nextTick(() => {
++        var _a
++        const key = position === 'first' ? 'Home' : 'End'
++        ;(_a = menu.value) == null
++          ? void 0
++          : _a.delegateKeyNavigation(new KeyboardEvent('keydown', { key }))
++      })
++    }
+     function onKeydown(e) {
+-      if (!menu.value || computedDisabled.value || props.menuItems.length === 0 || e.key === ' ') {
++      if (!menu.value || computedDisabled.value || props.menuItems.length === 0) {
+         return
+       }
+-      if (e.key === 'Enter') {
++      if (e.key === 'Enter' || e.key === ' ') {
++        if (e.repeat) {
++          e.preventDefault()
++          return
++        }
+         const highlightedItem = menu.value.getHighlightedMenuItem()
+         const highlightedViaKeyboard = menu.value.getHighlightedViaKeyboard()
+         if (expanded.value && highlightedItem && highlightedViaKeyboard) {
+           menu.value.delegateKeyNavigation(e)
++        } else if (expanded.value) {
++          e.preventDefault()
++          expanded.value = false
+         } else {
+           e.preventDefault()
+-          expanded.value = !expanded.value
++          suppressNextClick()
++          openAndHighlight('first')
++          return
+         }
+-        keyboardActionHandled = true
++        suppressNextClick()
+         return
+       }
++      if (!expanded.value && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
++        e.preventDefault()
++        openAndHighlight(e.key === 'ArrowDown' ? 'first' : 'last')
++        return
++      }
+       menu.value.delegateKeyNavigation(e)
+     }
++    function onMenuKeydown(e) {
++      var _a, _b
++      if (!menu.value) {
++        return
++      }
++      if (e.key === 'Tab') {
++        expanded.value = false
++        ;(_a = getButtonElement()) == null ? void 0 : _a.focus()
++        return
++      }
++      if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {
++        e.preventDefault()
++        return
++      }
++      const focusedItem = menu.value.getComputedMenuItems().find((item) => item.id === e.target.id)
++      if (
++        focusedItem &&
++        !(
++          menu.value.getHighlightedViaKeyboard() &&
++          ((_b = menu.value.getHighlightedMenuItem()) == null ? void 0 : _b.id) === focusedItem.id
++        )
++      ) {
++        menu.value.handleMenuItemChange('highlightedViaKeyboard', focusedItem)
++      }
++      menu.value.delegateKeyNavigation(e, { characterNavigation: true })
++      if (
++        e.key === 'Enter' &&
++        Array.isArray(props.selected) &&
++        focusedItem &&
++        !focusedItem.disabled
++      ) {
++        expanded.value = false
++      }
++      if ((e.key === 'Enter' || e.key === ' ') && !expanded.value) {
++        suppressNextClick()
++      }
++    }
+     function onClick() {
+       if (keyboardActionHandled) {
+         keyboardActionHandled = false
+         return
+       }
+-      expanded.value = !expanded.value
++      if (expanded.value) {
++        expanded.value = false
++        return
++      }
++      expanded.value = true
++      nextTick(() => {
++        var _a, _b, _c
++        const targetItem =
++          (_c = (_a = menu.value) == null ? void 0 : _a.getHighlightedMenuItem()) != null
++            ? _c
++            : (_b = menu.value) == null
++              ? void 0
++              : _b.getComputedMenuItems().find((item) => !item.disabled)
++        if (targetItem) {
++          focusMenuItem(targetItem.id)
++        }
++      })
+     }
+-    function onBlur() {
+-      expanded.value = false
++    function onBlur(e) {
++      if (!isInMenu(e.relatedTarget)) {
++        expanded.value = false
++      }
+     }
++    function onMenuFocusout(e) {
++      if (!isInMenu(e.relatedTarget) && e.relatedTarget !== getButtonElement()) {
++        expanded.value = false
++      }
++    }
++    const highlightedViaKeyboardId = computed(() => {
++      var _a, _b
++      const item = (_a = menu.value) == null ? void 0 : _a.getHighlightedMenuItem()
++      return item && ((_b = menu.value) == null ? void 0 : _b.getHighlightedViaKeyboard())
++        ? item.id
++        : void 0
++    })
++    watch(
++      highlightedViaKeyboardId,
++      (id) => {
++        if (id) {
++          focusMenuItem(id)
++        }
++      },
++      { flush: 'post' },
++    )
++    watch(expanded, (newVal) => {
++      var _a
++      emit('update:expanded', newVal)
++      if (!newVal && isInMenu(document.activeElement)) {
++        ;(_a = getButtonElement()) == null ? void 0 : _a.focus()
++      }
++    })
+     useFloatingMenu(button, menu, {
+       useAvailableWidth: true,
+       placement: 'bottom-start',
+       offset: 4,
+@@ -9616,17 +9850,33 @@
+       menu,
+       menuId,
+       modelWrapper,
+       onKeydown,
++      onMenuKeydown,
+       onClick,
+       onBlur,
++      onMenuFocusout,
+       button,
+       buttonId,
+       rootClasses,
+       rootStyle,
+       otherAttrs,
+     }
+   },
++  // Public methods
++  // These must be in the methods block, not in the setup function, otherwise their documentation
++  // won't be picked up by vue-docgen
++  methods: {
++    /**
++     * Focus the component's toggle button.
++     *
++     * @public
++     */
++    focus() {
++      const button = this.$refs.button
++      button.$el.focus()
++    },
++  },
+ })
+ const _hoisted_1$f = { class: 'cdx-menu-button__menu-wrapper' }
+ function _sfc_render$i(_ctx, _cache, $props, $setup, $data, $options) {
+   const _component_cdx_button = resolveComponent('cdx-button')
+@@ -9654,8 +9904,9 @@
+               action: _ctx.action,
+               'aria-haspopup': 'menu',
+               'aria-controls': _ctx.menuId,
+               'aria-expanded': _ctx.expanded,
++              class: { 'cdx-button--is-active': _ctx.expanded },
+               onClick: _ctx.onClick,
+               onBlur: _ctx.onBlur,
+               onKeydown: _ctx.onKeydown,
+             },
+@@ -9672,8 +9923,9 @@
+             'weight',
+             'action',
+             'aria-controls',
+             'aria-expanded',
++            'class',
+             'onClick',
+             'onBlur',
+             'onKeydown',
+           ],
+@@ -9698,8 +9950,10 @@
+               {
+                 role: 'menu',
+                 'aria-labelledby': _ctx.buttonId,
+                 footer: _ctx.footer,
++                onKeydown: _ctx.onMenuKeydown,
++                onFocusout: _ctx.onMenuFocusout,
+                 onLoadMore: _cache[2] || (_cache[2] = ($event) => _ctx.$emit('load-more')),
+               },
+             ),
+             {
+@@ -9709,9 +9963,18 @@
+               _: 3,
+               /* FORWARDED */
+             },
+             16,
+-            ['id', 'selected', 'expanded', 'menu-items', 'aria-labelledby', 'footer'],
++            [
++              'id',
++              'selected',
++              'expanded',
++              'menu-items',
++              'aria-labelledby',
++              'footer',
++              'onKeydown',
++              'onFocusout',
++            ],
+           ),
+         ]),
+       ],
+       6,
+@@ -10266,9 +10529,9 @@
+       default: 'never',
+     },
+     /**
+      * Whether to hide the backdrop/scrim behind the bottom sheet.
+-     * Only applies when useBottomSheet is true and the bottom sheet layout is active.
++     * Only applies when the bottom sheet layout is active.
+      */
+     hideBackdrop: {
+       type: Boolean,
+       default: false,
+@@ -10291,8 +10554,12 @@
+     'default',
+   ],
+   setup(props, { emit }) {
+     const breakpoint = useBreakpoint()
++    useWarnOnce(
++      () => typeof props.useBottomSheet === 'boolean',
++      "[CdxPopover]: Boolean values for the \"useBottomSheet\" prop are deprecated. Use 'never', 'responsive' or 'always' instead. Refer to https://doc.wikimedia.org/codex/latest/components/demos/popover.html#props.",
++    )
+     const isBottomSheet = computed(() => {
+       const isResponsive = props.useBottomSheet === true || props.useBottomSheet === 'responsive'
+       return (isResponsive && breakpoint.mobile) || props.useBottomSheet === 'always'
+     })
+@@ -10394,9 +10661,9 @@
+       arrowStyles.left = arrowX !== void 0 ? ''.concat(arrowX, 'px') : ''
+       arrowStyles.top = arrowY !== void 0 ? ''.concat(arrowY, 'px') : ''
+       arrowStyles.right = ''
+       arrowStyles.bottom = ''
+-      arrowStyles[oppositeSide.value] = ''.concat(-16 / 2 - 1, 'px')
++      arrowStyles[oppositeSide.value] = ''.concat(-16 / 2, 'px')
+       const arrowTransforms = {
+         top: 'rotate( 45deg )',
+         right: 'rotate( 135deg )',
+         bottom: 'rotate( 225deg )',
+@@ -10616,11 +10883,11 @@
+       if (isBottomSheet.value) {
+         updateViewport()
+       }
+       await nextTick()
+-      if (props.anchor === null) {
++      if (props.anchor === null && props.useBottomSheet !== 'always') {
+         console.warn(
+-          '[CdxPopover]: The "anchor" prop must be provided to position the popover in floating mode.',
++          '[CdxPopover]: The "anchor" prop must be provided to position the popover in floating mode (useBottomSheet !== \'always\').',
+         )
+       }
+     })
+     onUnmounted(() => {
+@@ -14110,10 +14377,32 @@
+         return
+       }
+       const el = toastElement.value
+       const dismissThresholdRatio = 0.35
++      const slideOutDurationMs = 250
++      const slideOutFallbackMs = slideOutDurationMs + 100
+       let touchStartX = null
+       let currentDeltaX = 0
++      let dismissTimer = null
++      function finishDismissal() {
++        el.removeEventListener('transitionend', onSlideOutTransitionEnd)
++        if (dismissTimer !== null) {
++          clearTimeout(dismissTimer)
++          dismissTimer = null
++        }
++        onDismiss('user-dismissed')
++      }
++      function onSlideOutTransitionEnd(event) {
++        if (event.target === el) {
++          finishDismissal()
++        }
++      }
++      function isTransitionSuppressed() {
++        return window
++          .getComputedStyle(el)
++          .transitionDuration.split(',')
++          .every((duration) => parseFloat(duration) === 0)
++      }
+       function getBaseTransform() {
+         return props.renderInPlace ? '' : 'translateX(-50%)'
+       }
+       function applyDragTransform(deltaX) {
+@@ -14140,26 +14429,32 @@
+       function slideOutAndDismiss() {
+         const direction = currentDeltaX >= 0 ? 1 : -1
+         const slideOutDistance = el.offsetWidth * 1.2
+         const targetDeltaX = direction * slideOutDistance
+-        el.style.transition = 'transform 0.25s ease-out, opacity 0.25s ease-out'
++        el.style.transitionProperty = 'transform, opacity'
++        el.style.transitionDuration = ''.concat(slideOutDurationMs, 'ms')
++        el.style.transitionTimingFunction = 'ease-out'
+         el.style.opacity = '0'
+         if (props.renderInPlace) {
+           el.style.transform = 'translateX('.concat(targetDeltaX, 'px)')
+         } else {
+           el.style.transform = 'translateX(calc(-50% + '.concat(targetDeltaX, 'px))')
+         }
+-        const onTransitionEnd = () => {
+-          el.removeEventListener('transitionend', onTransitionEnd)
+-          onDismiss('user-dismissed')
++        el.addEventListener('transitionend', onSlideOutTransitionEnd)
++        if (isTransitionSuppressed()) {
++          finishDismissal()
++          return
+         }
+-        el.addEventListener('transitionend', onTransitionEnd)
++        dismissTimer = setTimeout(finishDismissal, slideOutFallbackMs)
+       }
+       function setTouching(touching) {
+         isTouchingThisToast.value = touching
+         isUserTouchingToastRef.value = touching
+       }
+       const onTouchStart = (e) => {
++        if (dismissTimer !== null || dismissed.value) {
++          return
++        }
+         touchStartX = e.touches[0].clientX
+         currentDeltaX = 0
+         el.style.transition = ''
+         setTouching(true)
+@@ -14200,8 +14495,13 @@
+         el.removeEventListener('touchstart', onTouchStart)
+         el.removeEventListener('touchmove', onTouchMove)
+         el.removeEventListener('touchend', onTouchEnd)
+         el.removeEventListener('touchcancel', onTouchCancel)
++        el.removeEventListener('transitionend', onSlideOutTransitionEnd)
++        if (dismissTimer !== null) {
++          clearTimeout(dismissTimer)
++          dismissTimer = null
++        }
+       }
+     }
+     async function focusToast() {
+       await nextTick()
+@@ -15969,10 +16269,15 @@
+   )
+ }
+ const TypeaheadSearch = /* @__PURE__ */ _export_sfc(_sfc_main, [['render', _sfc_render]])
+ let counter = 0
++let hasWarnedDeprecation = false
+ function useGeneratedId(identifier) {
+   var _a
++  if (!hasWarnedDeprecation) {
++    warn("[Codex]: useGeneratedId() is deprecated. Use Vue's useId() instead.")
++    hasWarnedDeprecation = true
++  }
+   const vm = getCurrentInstance()
+   const externalId =
+     (_a = vm == null ? void 0 : vm.props.id) != null ? _a : vm == null ? void 0 : vm.attrs.id
+   if (identifier) {

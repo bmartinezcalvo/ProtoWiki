@@ -1,0 +1,15 @@
+Index: dist/mixins/css-icon.less
+===================================================================
+--- dist/mixins/css-icon.less
++++ dist/mixins/css-icon.less
+@@ -251,9 +251,9 @@
+ 
+       &:lang(@{lang-code}) {
+         .cdx-mixin-css-icon-try-mask-image( @lang-icon, @param-fill-color, @param-is-button-icon );
+       }
+-      .get-lang-rules( @i + 1 );
++      .get-lang-rules( ( @i + 1 ) );
+     }
+ 
+     .get-lang-rules();
+   }

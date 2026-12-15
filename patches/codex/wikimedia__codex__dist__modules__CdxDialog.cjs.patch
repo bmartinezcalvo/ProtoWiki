@@ -1,0 +1,54 @@
+Index: dist/modules/CdxDialog.cjs
+===================================================================
+--- dist/modules/CdxDialog.cjs
++++ dist/modules/CdxDialog.cjs
+@@ -3,9 +3,9 @@
+   z = require('./CdxButton.cjs'),
+   k = require('./Icon.js'),
+   P = require('./useI18nWithOverride.js'),
+   K = require('./useResizeObserver.cjs'),
+-  B = require('./useScrollLock.js'),
++  v = require('./useScrollLock.js'),
+   W = require('./_plugin-vue_export-helper.js'),
+   p = e.defineComponent({
+     name: 'CdxDialog',
+     components: { CdxButton: z, CdxIcon: k.CdxIcon },
+@@ -73,9 +73,9 @@
+           return (a = (l = o.target) != null ? l : e.unref(_)) != null ? a : 'body'
+         })
+       e.provide('CdxTeleportTarget', s)
+       const S = e.computed(() => o.open)
+-      B.useScrollLock(S)
++      v.useScrollLock(S)
+       function b() {
+         t('update:open', !1)
+       }
+       let h = !1
+@@ -92,9 +92,9 @@
+         focusFirst: L,
+         focusLast: q,
+         activateFocusTrap: O,
+         deactivateFocusTrap: R,
+-      } = B.useFocusTrap({ containerRef: c, bodyRef: i, preventScroll: !0 })
++      } = v.useFocusTrap({ containerRef: c, bodyRef: i, preventScroll: !0 })
+       let u = [],
+         f = []
+       function M() {
+         let l = d.value
+@@ -155,13 +155,13 @@
+         }
+       )
+     },
+   }),
+-  v = () => {
+-    e.useCssVars((o) => ({ '17e0a1f0': o.fixedHeightRem }))
++  B = () => {
++    e.useCssVars((o) => ({ v435fd95c: o.fixedHeightRem }))
+   },
+   T = p.setup
+-p.setup = T ? (o, t) => (v(), T(o, t)) : v
++p.setup = T ? (o, t) => (B(), T(o, t)) : B
+ const U = ['aria-label', 'aria-labelledby'],
+   Y = { key: 0, class: 'cdx-dialog__header__title-group' },
+   G = ['id'],
+   J = { key: 0, class: 'cdx-dialog__header__subtitle' },

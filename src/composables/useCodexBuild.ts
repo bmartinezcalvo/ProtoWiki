@@ -89,7 +89,8 @@ export function useCodexBuild() {
     return `/${path}`
   }
 
-  async function setUsePatchedCodex(usePatch: boolean): Promise<void> {
+  /** `reopenPopover: false` when switching from elsewhere (e.g. a prototype's Mock settings). */
+  async function setUsePatchedCodex(usePatch: boolean, { reopenPopover = true } = {}): Promise<void> {
     const target = usePatch ? 'patched' : 'stock'
     if (build.value.variant === target || switching.value) return
 
@@ -110,7 +111,7 @@ export function useCodexBuild() {
           const detail = await response.text()
           throw new Error(detail || `Switch failed (${response.status})`)
         }
-        persistCodexSettingsPopoverOpen()
+        if (reopenPopover) persistCodexSettingsPopoverOpen()
         window.location.reload()
       } catch (error) {
         switching.value = false
@@ -120,7 +121,7 @@ export function useCodexBuild() {
       return
     }
 
-    persistCodexSettingsPopoverOpen()
+    if (reopenPopover) persistCodexSettingsPopoverOpen()
     window.location.assign(siblingHref(destination.base))
   }
 
