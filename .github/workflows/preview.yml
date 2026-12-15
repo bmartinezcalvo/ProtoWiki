@@ -1,7 +1,9 @@
 name: Deploy PR previews
 
 on:
-  pull_request_target:
+  # `pull_request` (not `pull_request_target`): previews only run for branches in this
+  # repo (see the `if` below), and GitHub is phasing out default `pull_request_target`.
+  pull_request:
     types: [opened, reopened, synchronize, closed]
 
 concurrency:
