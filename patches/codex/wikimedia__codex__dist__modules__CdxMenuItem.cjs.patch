@@ -1,0 +1,36 @@
+Index: dist/modules/CdxMenuItem.cjs
+===================================================================
+--- dist/modules/CdxMenuItem.cjs
++++ dist/modules/CdxMenuItem.cjs
+@@ -49,8 +49,9 @@
+           'cdx-menu-item--selected': e.selected,
+           'cdx-menu-item--active': e.active && e.highlighted,
+           'cdx-menu-item--highlighted': e.highlighted,
+           'cdx-menu-item--destructive': e.action && e.action === 'destructive',
++          'cdx-menu-item--progressive': e.action && e.action === 'progressive',
+           'cdx-menu-item--enabled': !e.disabled,
+           'cdx-menu-item--disabled': e.disabled,
+           'cdx-menu-item--highlight-query': o.value,
+           'cdx-menu-item--bold-label': e.boldLabel,
+@@ -165,9 +166,9 @@
+                         t.createElementBlock(
+                           t.Fragment,
+                           { key: 2 },
+                           [
+-                            n[4] || (n[4] = t.createTextVNode(t.toDisplayString(' ') + ' ')),
++                            n[4] || (n[4] = t.createTextVNode(t.toDisplayString(' ') + ' ', -1)),
+                             e.highlightQuery
+                               ? (t.openBlock(),
+                                 t.createBlock(
+                                   a,
+@@ -209,9 +210,9 @@
+                         t.createElementBlock(
+                           t.Fragment,
+                           { key: 3 },
+                           [
+-                            n[5] || (n[5] = t.createTextVNode(t.toDisplayString(' ') + ' ')),
++                            n[5] || (n[5] = t.createTextVNode(t.toDisplayString(' ') + ' ', -1)),
+                             t.createElementVNode(
+                               'span',
+                               {
+                                 class: 'cdx-menu-item__text__supporting-text',

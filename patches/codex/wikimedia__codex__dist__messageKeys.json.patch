@@ -1,0 +1,14 @@
+Index: dist/messageKeys.json
+===================================================================
+--- dist/messageKeys.json
++++ dist/messageKeys.json
+@@ -8,8 +8,9 @@
+   "cdx-label-optional-flag",
+   "cdx-message-dismiss-button-label",
+   "cdx-popover-close-button-label",
+   "cdx-search-input-search-button-label",
++  "cdx-skeleton-label",
+   "cdx-table-pager-button-first-page",
+   "cdx-table-pager-button-last-page",
+   "cdx-table-pager-button-next-page",
+   "cdx-table-pager-button-prev-page",

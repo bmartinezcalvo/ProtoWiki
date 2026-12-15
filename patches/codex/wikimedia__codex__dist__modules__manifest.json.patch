@@ -1,0 +1,14 @@
+Index: dist/modules/manifest.json
+===================================================================
+--- dist/modules/manifest.json
++++ dist/modules/manifest.json
+@@ -372,8 +372,9 @@
+       "src/components/button/Button.vue",
+       "_useI18nWithOverride.js",
+       "src/composables/useResizeObserver.ts",
+       "_useScrollLock.js",
++      "src/composables/useWarnOnce.ts",
+       "_unwrapElement.js",
+       "_constants.js",
+       "_floating-ui.dom.js",
+       "__plugin-vue_export-helper.js"
