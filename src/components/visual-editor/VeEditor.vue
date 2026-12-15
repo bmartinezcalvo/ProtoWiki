@@ -380,6 +380,8 @@ const pendingDisplayed = computed(() => displayed.value.filter((f) => status.get
 
 /** Toolbar badge: suggestions only (`editcheck-toolbar-suggestions-count`). */
 const badgeCount = computed(() => pendingSuggestions.value.length)
+/** Mobile: the grey rail track (and the room for it) only when there's a suggestion or check to show. */
+const hasRailItems = computed(() => (suggestionsOn.value && (badgeCount.value > 0 || finishingLast.value)) || pendingChecks.value.length > 0)
 
 async function runDetection() {
   if (!modeEnabled.value) {
@@ -1393,7 +1395,7 @@ function openPublishPathSheet(f: Finding) {
 
 /**
  * Mobile: when the selected suggestion's highlighted text scrolls out of view, the sheet's
- * close button becomes an arrow (up or down) that scrolls back to it.
+ * type icon becomes an arrow (up or down), and icon + title scroll back to it.
  */
 const sheetTargetDirection = ref<'up' | 'down' | null>(null)
 /** Our own scroll to a finding is under way; the arrow waits until it ends. */
@@ -1419,12 +1421,8 @@ function markAutoScroll() {
 
 watch([sheetFinding, sheetOpen, sheetMode], () => nextTick(updateSheetTargetDirection))
 
-function onSheetHeaderButton() {
-  if (sheetTargetDirection.value && sheetFinding.value) {
-    scrollToFinding(sheetFinding.value)
-    return
-  }
-  closeSheet()
+function onSheetGoBack() {
+  if (sheetTargetDirection.value && sheetFinding.value) scrollToFinding(sheetFinding.value)
 }
 
 function closeSheet() {
@@ -2128,6 +2126,7 @@ const titleFor = (f: Finding) =>
     :data-skin="skin"
     :class="{
       've-editor--suggestions': suggestionsOn,
+      've-editor--rail': hasRailItems,
       've-editor--hl-rail': suggestionSettings.highlightStyle === 'rail',
       've-editor--review': !!review,
       've-editor--sheet-open': sheetOpen,
@@ -2515,29 +2514,37 @@ const titleFor = (f: Finding) =>
           }"
         >
           <div class="ve-sheet__header">
-            <span class="ve-sheet__icon">
-              <CdxIcon :icon="iconFor((review ? currentReview : sheetFinding)!)" />
-              <CdxIcon
-                v-if="badgeIcon((review ? currentReview : sheetFinding)!.type, (review ? currentReview : sheetFinding)!.mode)"
-                class="ve-icon-badge"
-                size="x-small"
-                :icon="badgeIcon((review ? currentReview : sheetFinding)!.type, (review ? currentReview : sheetFinding)!.mode)!"
-              />
-            </span>
-            <div class="ve-sheet__heading">
-              <div class="ve-sheet__title">{{ (review ? currentReview : sheetFinding)!.title }}</div>
-              <div v-if="subheadingFor((review ? currentReview : sheetFinding)!)" class="ve-sheet__subheading">
-                {{ subheadingFor((review ? currentReview : sheetFinding)!) }}
+            <!-- Off screen (mobile): the type icon becomes an arrow, and icon + title scroll back to the text. -->
+            <div
+              class="ve-sheet__lead"
+              :class="{ 've-sheet__lead--back': !!sheetTargetDirection }"
+              :role="sheetTargetDirection ? 'button' : undefined"
+              :tabindex="sheetTargetDirection ? 0 : undefined"
+              :aria-label="sheetTargetDirection ? `Go to suggestion: ${(review ? currentReview : sheetFinding)!.title}` : undefined"
+              @click="onSheetGoBack"
+              @keydown.enter.prevent="onSheetGoBack"
+              @keydown.space.prevent="onSheetGoBack"
+            >
+              <span class="ve-sheet__icon">
+                <CdxIcon
+                  :icon="sheetTargetDirection === 'up' ? cdxIconArrowUp : sheetTargetDirection === 'down' ? cdxIconArrowDown : iconFor((review ? currentReview : sheetFinding)!)"
+                />
+                <CdxIcon
+                  v-if="!sheetTargetDirection && badgeIcon((review ? currentReview : sheetFinding)!.type, (review ? currentReview : sheetFinding)!.mode)"
+                  class="ve-icon-badge"
+                  size="x-small"
+                  :icon="badgeIcon((review ? currentReview : sheetFinding)!.type, (review ? currentReview : sheetFinding)!.mode)!"
+                />
+              </span>
+              <div class="ve-sheet__heading">
+                <div class="ve-sheet__title">{{ (review ? currentReview : sheetFinding)!.title }}</div>
+                <div v-if="subheadingFor((review ? currentReview : sheetFinding)!)" class="ve-sheet__subheading">
+                  {{ subheadingFor((review ? currentReview : sheetFinding)!) }}
+                </div>
               </div>
             </div>
-            <button
-              v-if="!review"
-              type="button"
-              class="ve-sheet__icon-btn"
-              :aria-label="sheetTargetDirection ? 'Go to suggestion' : 'Close'"
-              @click="onSheetHeaderButton"
-            >
-              <CdxIcon :icon="sheetTargetDirection === 'up' ? cdxIconArrowUp : sheetTargetDirection === 'down' ? cdxIconArrowDown : cdxIconClose" />
+            <button v-if="!review" type="button" class="ve-sheet__icon-btn" aria-label="Close" @click="closeSheet">
+              <CdxIcon :icon="cdxIconClose" />
             </button>
           </div>
           <FindingBody
@@ -2894,7 +2901,7 @@ const titleFor = (f: Finding) =>
 }
 
 /* Same width as the article content (which leaves room for the suggestions gutter). */
-.ve-editor[data-skin='mobile'].ve-editor--suggestions .ve-full-page {
+.ve-editor[data-skin='mobile'].ve-editor--rail .ve-full-page {
   margin-right: 60px;
 }
 
@@ -3334,6 +3341,18 @@ const titleFor = (f: Finding) =>
   bottom: -4px;
 }
 
+.ve-sheet__lead {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ve-sheet__lead--back {
+  cursor: pointer;
+}
+
 .ve-sheet__icon {
   position: relative;
   display: inline-flex;
@@ -3552,11 +3571,11 @@ const titleFor = (f: Finding) =>
   padding-bottom: 88px;
 }
 
-.ve-editor[data-skin='mobile'].ve-editor--suggestions .ve-editor__surface-wrap {
+.ve-editor[data-skin='mobile'].ve-editor--rail .ve-editor__surface-wrap {
   padding-right: 60px;
 }
 
-.ve-editor[data-skin='mobile'].ve-editor--suggestions .ve-editor__layout::after {
+.ve-editor[data-skin='mobile'].ve-editor--rail .ve-editor__layout::after {
   content: '';
   position: absolute;
   /* Up to the fixed toolbar: over the page's 48px toolbar padding and the 6px
