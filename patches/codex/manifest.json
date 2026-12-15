@@ -1,9 +1,9 @@
 {
-  "subject": "docs: Update VitePress theme styles to match Codex component updates",
-  "url": "https://gerrit.wikimedia.org/r/c/design/codex/+/1385128",
-  "change": "1385128",
-  "patchset": 4,
-  "revision": "0c05a576cca7bfa7f6b3972fbd42937bd1026331",
+  "subject": "tokens: Update color values",
+  "url": "https://gerrit.wikimedia.org/r/c/design/codex/+/1304941",
+  "change": "1304941",
+  "patchset": 40,
+  "revision": "76f7e4f68d3a2c3c122482d4294aebafd4c44846",
   "baseline": "1e211ac220d8985c77ffc4ebd3f8295aa925dec8",
   "stackedChanges": [
     {
@@ -50,15 +50,10 @@
       "change": "1304941",
       "subject": "tokens: Update color values",
       "url": "https://gerrit.wikimedia.org/r/c/design/codex/+/1304941"
-    },
-    {
-      "change": "1385128",
-      "subject": "docs: Update VitePress theme styles to match Codex component updates",
-      "url": "https://gerrit.wikimedia.org/r/c/design/codex/+/1385128"
     }
   ],
-  "stackedChangeCount": 9,
-  "generatedAt": "2026-12-15T11:32:42.606Z",
+  "stackedChangeCount": 8,
+  "generatedAt": "2026-12-15T13:09:07.158Z",
   "codexVersions": {
     "@wikimedia/codex": "2.7.0",
     "@wikimedia/codex-design-tokens": "2.7.0",
